@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Black Box — A Museum of Estimating What You Cannot See</title>
+<meta name="description" content="A museum of the China-watching field's confident wrongness, in both directions — collapse-callers, threat-inflators, and the complacent — every load-bearing PLA 'fact' an error bar wearing a number's clothes. Filed under CONFIDENCE: LOW." />
+<meta property="og:title" content="The Black Box" />
+<meta property="og:description" content="A museum of estimating what you cannot see. The analyst-confidence gauge is the one instrument in the building that works, and it is stuck on LOW." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230E1113'/%3E%3Crect x='12' y='20' width='40' height='24' fill='%23000000'/%3E%3Crect x='12' y='20' width='40' height='24' fill='none' stroke='%233D5A6C' stroke-width='2'/%3E%3Crect x='17' y='28' width='30' height='3' fill='%237E9AA6'/%3E%3Crect x='17' y='34' width='18' height='3' fill='%237E9AA6'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0E1113;          /* near-black charcoal ground */
+    --panel:#15191C;       /* cold graphite panel */
+    --panel-2:#191E22;     /* slightly lifted panel */
+    --edge:#23292E;        /* panel border */
+    --edge-2:#2C343A;
+    --ash:#7E9AA6;         /* CRT phosphor cooled to ash — data type */
+    --ash-dim:#5E747E;     /* dimmed metadata */
+    --ash-faint:#48595F;   /* fine print */
+    --ink:#C5D0D4;         /* body type, light-on-dark */
+    --ink-2:#9FAEB3;
+    --steel:#3D5A6C;       /* the single cold signal color — confidence gauge */
+    --steel-l:#4E7186;
+    --black:#000000;       /* true-black redaction */
+    --rule:rgba(126,154,166,.16);
+    --rule-2:rgba(126,154,166,.08);
+    --serif:"PT Serif",Georgia,serif;
+    --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background-color:var(--bg);color:var(--ink);
+    font-family:var(--serif);font-size:18px;line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      linear-gradient(var(--rule-2) 1px,transparent 1px),
+      linear-gradient(90deg,var(--rule-2) 1px,transparent 1px);
+    background-size:30px 30px;background-position:-1px -1px;
+  }
+  ::selection{background:var(--steel);color:#0A0C0D}
+  a{color:var(--ash);text-decoration-thickness:1px;text-underline-offset:2px}
+  a:hover{color:var(--ash-dim)}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:700;line-height:1.08;margin:0;letter-spacing:.005em}
+  .mono{font-family:var(--mono)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  .narrow{max-width:760px}
+
+  /* ---------- fixed confidence gauge ---------- */
+  .meter{
+    position:fixed;top:0;left:0;right:0;z-index:60;
+    background:#0A0C0D;color:var(--ink);border-bottom:1px solid var(--edge-2);
+    font-family:var(--mono);box-shadow:0 1px 0 rgba(0,0,0,.6);
+  }
+  .meter-in{display:flex;align-items:center;gap:14px;max-width:1180px;margin:0 auto;padding:7px 20px}
+  .meter-tag{font-size:10px;letter-spacing:.14em;color:var(--ash-dim);white-space:nowrap;text-transform:uppercase}
+  .meter-tag b{color:var(--ash);font-weight:700}
+  .meter-track{position:relative;flex:1;height:14px;background:#05070A;border:1px solid var(--edge);overflow:hidden}
+  .meter-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--steel);transition:width .5s cubic-bezier(.2,.7,.2,1)}
+  .meter-fill::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 5px)}
+  .tick{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--ash-faint)}
+  .tick.solid{background:var(--steel-l);width:1px}
+  .tick span{position:absolute;top:16px;left:2px;font-size:8px;letter-spacing:.1em;color:var(--ash-faint);white-space:nowrap}
+  .meter-read{font-size:13px;font-weight:700;color:var(--steel-l);min-width:124px;text-align:right;white-space:nowrap;letter-spacing:.04em}
+  .meter-dir{font-size:9px;letter-spacing:.18em;color:var(--ash-faint);white-space:nowrap;text-transform:uppercase;border:1px solid var(--edge);padding:2px 6px}
+  .meter-dir b{color:var(--ash);font-weight:700}
+  @media(max-width:760px){
+    .meter-tag{display:none}
+    .meter-read{font-size:11px;min-width:96px}
+    .meter-in{padding:6px 14px;gap:10px}
+  }
+  @media(max-width:520px){ .meter-dir{display:none} }
+
+  /* ---------- index-tab nav ---------- */
+  .tabs{position:sticky;top:30px;z-index:55;background:var(--panel);
+    border-bottom:1px solid var(--edge-2);border-top:1px solid var(--edge)}
+  .tabs-in{display:flex;gap:0;max-width:1180px;margin:0 auto;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+  .tabs-in::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;font-family:var(--mono);font-size:11px;letter-spacing:.05em;
+    padding:9px 13px 8px;color:var(--ash-dim);text-decoration:none;border-right:1px solid var(--rule-2);
+    white-space:nowrap;position:relative;background:transparent;text-transform:uppercase}
+  .tab:hover{color:var(--ink)}
+  .tab.on{color:var(--ink);background:var(--panel-2);font-weight:700}
+  .tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--steel-l)}
+  .tab .rn{color:var(--steel-l);font-weight:700;margin-right:5px}
+
+  main{margin-top:30px}
+
+  /* ---------- shared bits ---------- */
+  .sect{padding:74px 0;border-bottom:1px solid var(--rule-2);scroll-margin-top:86px;position:relative}
+  .doc-ctrl{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--ash-faint);
+    text-transform:uppercase;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    border-top:1px solid var(--rule-2);padding-top:10px;margin-top:30px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--steel-l);margin-bottom:14px}
+  .stamp{display:inline-block;font-family:var(--mono);font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--steel-l);border:1.5px solid var(--steel);
+    padding:3px 9px;opacity:.92;font-size:11px;background:rgba(61,90,108,.08)}
+  .stamp.ash{color:var(--ash);border-color:var(--ash-faint)}
+  .stamp.low{color:var(--ink-2);border-color:var(--edge-2);border-style:dashed}
+
+  /* ---------- hero ---------- */
+  .hero{padding-top:78px;padding-bottom:60px}
+  .cover{background:var(--panel);border:1px solid var(--edge-2);position:relative;
+    padding:46px 40px 30px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
+  .cover::before,.cover::after{content:"";position:absolute;width:14px;height:14px;border:1px solid var(--ash-faint)}
+  .cover::before{top:10px;left:10px;border-right:none;border-bottom:none}
+  .cover::after{bottom:10px;right:10px;border-left:none;border-top:none}
+  .cover-top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;
+    letter-spacing:.12em;color:var(--ash-dim);text-transform:uppercase;margin-bottom:32px;flex-wrap:wrap;gap:8px}
+  .titleblock{text-align:center}
+  .titleblock .pre{font-family:var(--mono);font-size:12px;letter-spacing:.3em;color:var(--steel-l);text-transform:uppercase;margin-bottom:16px}
+  h1.big{font-size:clamp(46px,11vw,116px);font-weight:700;letter-spacing:.01em;line-height:.94;color:var(--ink);font-family:var(--mono)}
+  h1.big .bx{color:var(--steel-l)}
+  .titleblock .sub{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(15px,2.2vw,20px);
+    line-height:1.5;color:var(--ink-2);margin:20px auto 0;max-width:640px}
+  .placard-line{font-family:var(--mono);font-size:13px;line-height:1.7;color:var(--ink-2);
+    max-width:640px;margin:30px auto 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:16px 0}
+  .placard-line b{color:var(--ash)}
+  .cover-stamp{position:absolute;top:18px;right:24px}
+  .lede{max-width:640px;margin:26px auto 0;text-align:center;font-family:var(--mono);font-size:12.5px;color:var(--ash-dim);letter-spacing:.03em;line-height:1.7}
+
+  /* ---------- memorandum / essay ---------- */
+  .memo{background:var(--panel);border:1px solid var(--edge-2);padding:38px 42px}
+  .memo .lh{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--ash-dim);
+    border-bottom:1px solid var(--edge-2);padding-bottom:10px;margin-bottom:22px;text-transform:uppercase;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  .memo p{margin:0 0 16px;text-align:justify;hyphens:auto;color:var(--ink)}
+  .memo p:last-of-type{margin-bottom:0}
+  .memo .caps{color:var(--ash);font-weight:700}
+  .pull{float:right;width:236px;margin:6px 0 16px 26px;border-left:2px solid var(--steel);
+    padding:4px 0 4px 16px;font-family:var(--mono);font-weight:400;font-size:14px;line-height:1.5;color:var(--ash)}
+  @media(max-width:620px){.pull{float:none;width:auto;margin:18px 0}}
+
+  /* placard (how to read) */
+  .placard{background:var(--panel);border:1px solid var(--edge-2);padding:30px 34px}
+  .placard h2{font-family:var(--serif);font-size:26px;color:var(--ink);margin-bottom:8px}
+  .placard .grid{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:22px 0 6px;border:1px solid var(--edge)}
+  .placard .cell{padding:16px 18px}
+  .placard .cell:first-child{border-right:1px solid var(--edge);background:rgba(61,90,108,.05)}
+  .placard .cell:last-child{background:rgba(0,0,0,.18)}
+  .placard .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.12em}
+  .placard .lbl.l{color:var(--ash)}
+  .placard .lbl.r{color:var(--steel-l)}
+  .placard p{color:var(--ink-2)}
+  .placard .creed{font-family:var(--mono);font-size:12.5px;color:var(--ash);border-top:1px solid var(--rule);padding-top:14px;margin-top:14px}
+  @media(max-width:560px){.placard .grid{grid-template-columns:1fr}.placard .cell:first-child{border-right:none;border-bottom:1px solid var(--edge)}}
+
+  /* ---------- exhibits ---------- */
+  .exh{position:relative}
+  .exh-head{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:8px}
+  .exh-no{font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--steel-l);font-weight:700;padding-top:10px}
+  .exh h2{font-size:clamp(26px,4.4vw,42px);color:var(--ink);flex:1;min-width:260px;font-family:var(--serif)}
+  .exh .stamps{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:6px 0 0}
+  .exh .nick{font-family:var(--serif);font-style:italic;font-size:18px;color:var(--ash);margin:10px 0 26px;max-width:780px}
+
+  .diptych{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--edge-2);background:var(--panel);margin-bottom:0}
+  .col{padding:22px 24px 24px}
+  .col.l{border-right:1px solid var(--edge-2)}
+  .col-h{font-family:var(--serif);font-weight:700;letter-spacing:.04em;font-size:14px;text-transform:uppercase;
+    display:flex;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--rule)}
+  .col.l .col-h{color:var(--ash)}
+  .col.r .col-h{color:var(--steel-l)}
+  .col p{font-family:var(--serif);font-size:15.5px;line-height:1.58;margin:0 0 13px;color:var(--ink)}
+  .col p:last-child{margin-bottom:0}
+  .col p .lead{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ash-dim);margin-bottom:8px;font-weight:700}
+  .col.r p b{color:var(--ash);font-weight:700}
+  .col.l p b{color:var(--ink);font-weight:700}
+  @media(max-width:620px){.diptych{grid-template-columns:1fr}.col.l{border-right:none;border-bottom:1px solid var(--edge-2)}}
+
+  /* error-bar device — uncertainty as geometry */
+  .errbar{font-family:var(--mono);font-size:12.5px;color:var(--ash);background:#05070A;border:1px solid var(--edge);
+    padding:12px 14px;margin:14px 0 0;letter-spacing:.02em;line-height:1.7;white-space:pre-wrap;overflow-x:auto}
+  .errbar .lo,.errbar .hi{color:var(--ink-2)}
+  .errbar .br{color:var(--steel-l);font-weight:700}
+  .errbar .lbl{display:block;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ash-faint);margin-bottom:7px}
+
+  .headline{background:#05070A;color:var(--ink);border:1px solid var(--edge-2);border-top:none;padding:22px 24px;
+    font-family:var(--serif);font-size:17.5px;line-height:1.52}
+  .headline .hl-tag{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--steel-l);display:block;margin-bottom:9px;text-transform:uppercase}
+  .headline b{color:var(--ash);font-weight:700}
+
+  /* opaque redaction — the bar never opens */
+  .redact{display:inline;background:var(--black);color:transparent;padding:0 5px;cursor:pointer;
+    box-shadow:inset 0 0 0 1px #000;-webkit-tap-highlight-color:transparent;position:relative;
+    border-radius:0;text-shadow:none;user-select:none;transition:box-shadow .15s}
+  .redact:hover,.redact:focus{outline:none;box-shadow:inset 0 0 0 1px var(--steel)}
+  /* on stamp: do NOT lift to reveal text; replace with the LOW stamp */
+  .redact.stamped{color:transparent}
+  .redact.stamped::after{content:"WE DO NOT KNOW · CONFIDENCE: LOW";position:absolute;left:0;top:0;right:0;bottom:0;
+    display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9.5px;font-weight:700;
+    letter-spacing:.1em;color:var(--steel-l);background:var(--black);white-space:nowrap;padding:0 6px}
+  .quote{border-left:2px solid var(--steel);background:rgba(0,0,0,.22);padding:16px 18px;margin:18px 0 0;
+    font-family:var(--serif);font-weight:400;font-size:19px;line-height:1.4;color:var(--ink)}
+  .quote .rdnote{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ash-faint);text-transform:uppercase;display:block;margin-bottom:10px}
+  .quote cite{display:block;font-family:var(--mono);font-style:normal;font-size:11px;color:var(--ash-dim);margin-top:12px;letter-spacing:.02em;line-height:1.5}
+
+  /* contrast box — the inverse error */
+  .contrast{border:1px solid var(--steel);border-left:3px solid var(--steel);background:rgba(61,90,108,.07);
+    padding:16px 20px;margin-top:18px}
+  .contrast .ct-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--steel-l);text-transform:uppercase;
+    display:flex;align-items:center;gap:8px;margin-bottom:9px;font-weight:700}
+  .contrast .ct-h::before{content:"";width:20px;height:1px;background:var(--steel-l)}
+  .contrast p{margin:0;font-size:15.5px;line-height:1.56;color:var(--ink-2)}
+  .contrast b{color:var(--ash)}
+
+  details.sources{margin-top:16px;border:1px solid var(--edge);background:var(--panel-2)}
+  details.sources>summary{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--steel-l);cursor:pointer;padding:11px 16px;list-style:none;user-select:none}
+  details.sources>summary::-webkit-details-marker{display:none}
+  details.sources>summary::before{content:"+ "}
+  details.sources[open]>summary::before{content:"\2212 "}
+  .srclist{padding:4px 16px 16px;display:grid;gap:10px}
+  .srcrow{font-family:var(--mono);font-size:11.5px;line-height:1.5;display:flex;gap:10px;align-items:baseline}
+  .srcrow .src{flex:0 0 auto;font-weight:700;font-size:9px;letter-spacing:.06em;color:var(--bg);
+    background:var(--ash-dim);padding:2px 6px;text-transform:uppercase}
+  .srcrow a{color:var(--ink-2)}
+  .srcrow .yr{color:var(--ash-faint)}
+  .srcrow .claim{display:block;color:var(--ash-faint);font-style:normal;margin-top:3px;font-size:11px;line-height:1.5}
+
+  /* ---------- closing ---------- */
+  .closing{background:#0A0C0D;border-top:1px solid var(--steel)}
+  .closing .wrap{padding-top:78px;padding-bottom:78px}
+  .closing .kicker{color:var(--steel-l)}
+  .closing h2{font-size:clamp(28px,5vw,48px);color:var(--ink);margin-bottom:24px;font-family:var(--serif)}
+  .closing p{font-size:19px;line-height:1.62;max-width:780px;color:var(--ink)}
+  .closing p b{color:var(--ash);font-weight:700}
+  .closing .rule{width:72px;height:2px;background:var(--steel);margin:0 0 26px}
+  .closing .verdict{font-family:var(--mono);font-size:clamp(20px,3.4vw,30px);letter-spacing:.1em;color:var(--steel-l);
+    font-weight:700;margin-top:30px;text-transform:uppercase}
+
+  /* ---------- footer ---------- */
+  footer{background:var(--bg);padding:46px 0 70px}
+  .fnote{font-family:var(--mono);font-size:11.5px;line-height:1.7;color:var(--ash-dim);
+    border:1px solid var(--edge);padding:18px 20px;letter-spacing:.02em;background:var(--panel)}
+  .fnote .acc{color:var(--steel-l);font-weight:700}
+  .fnote .wink{color:var(--ink-2);display:block;margin-top:12px;border-top:1px solid var(--rule-2);padding-top:12px}
+  .fnote .meta{display:block;margin-top:14px;color:var(--ash-faint);font-size:10.5px}
+
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ FIXED CONFIDENCE GAUGE ============ -->
+<div class="meter" role="status" aria-live="polite" aria-label="Analyst-confidence gauge — pinned at low">
+  <div class="meter-in">
+    <div class="meter-tag" id="meterTag"><b>ANALYST CONFIDENCE</b> · GAUGE READS — </div>
+    <div class="meter-track" aria-hidden="true">
+      <div class="meter-fill" id="meterFill"></div>
+      <div class="tick" style="left:33%"><span>MED</span></div>
+      <div class="tick solid" style="left:66%"><span>HIGH</span></div>
+    </div>
+    <div class="meter-dir" id="meterDir">ERR: <b>—</b></div>
+    <div class="meter-read" id="meterRead">CONFIDENCE: LOW</div>
+  </div>
+</div>
+
+<!-- ============ INDEX TAB NAV ============ -->
+<nav class="tabs" aria-label="Exhibit navigation">
+  <div class="tabs-in" id="tabsIn"></div>
+</nav>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="sect hero" id="top">
+  <div class="wrap">
+    <div class="cover">
+      <div class="cover-stamp"><span class="stamp low">Confidence: Low</span></div>
+      <div class="cover-top">
+        <span>ACC. 2026-BLK-000</span>
+        <span>UNCLASSIFIED · COMPILED FROM OPEN SOURCES</span>
+      </div>
+      <div class="titleblock">
+        <div class="pre">A Museum of Estimating What You Cannot See</div>
+        <h1 class="big">THE BLACK<br><span class="bx">BOX</span></h1>
+        <p class="sub">A museum of estimating what you cannot see — the China-watching field's confident wrongness, in both directions, filed under <span class="mono" style="font-style:normal">CONFIDENCE: LOW</span>.</p>
+        <div class="placard-line mono">
+          The gauge pinned to the top of your screen is the one instrument in this building that works. Every exhibit adds sourcing, dating, attribution — more evidence, not less. Watch the needle. It does not move off <b>LOW</b>. A direction-of-error indicator flickers between <b>INFLATION</b> and <b>COMPLACENCY</b> and never settles, because the field's error runs both ways at once.
+        </div>
+        <p class="lede mono">Every figure on these walls is traced to a primary source — DoD, FAS, CSIS, RAND, the CIA's own analytic literature, and the open press. None of it was ever secret. It was only uncertain.</p>
+      </div>
+      <div class="doc-ctrl">
+        <span>OFFICE OF THE CURATOR · ESTIMATIVE RECORDS</span>
+        <span>SHEET 1 OF 1 · BLK-000</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THESIS MEMO ============ -->
+<section class="sect" id="memo">
+  <div class="wrap narrow">
+    <div class="kicker">Curator's Statement</div>
+    <div class="memo">
+      <div class="lh"><span>MEMORANDUM FOR THE RECORD</span><span>SUBJ: WHY A MUSEUM OF THINGS WE DO NOT KNOW</span></div>
+      <div class="pull">
+        ANALYST CONFIDENCE: LOW<br>DIRECTION OF ERROR: BOTH<br>THE BOX: STILL SHUT
+      </div>
+      <p>This wing is built for the analyst who spent fourteen years staring into a box that does not open. The disappointment here is not that the field got China wrong once — it is that the field is overconfident in <span class="caps">BOTH</span> directions at once, swinging from "imminent collapse" to "unstoppable rise" and calling the pendulum analysis. Every load-bearing PLA "fact" — warhead counts, defense budgets, the reasons a foreign minister vanished — is an error bar wearing a number's clothes.</p>
+      <p>The collapse-callers gave us dates; the threat-inflators gave us Sputnik moments; the complacent under-counted a navy they could literally see. The deepest cut: the box may be opaque even to the people running it. Xi may have learned his silo lids failed only by purging the men who told him they worked. We have named our biases for twenty-five years and still catch them. We know the failure modes. We do not know we have stopped committing them.</p>
+      <p><span class="caps">WE DO NOT KNOW</span> is not a confession. It is the most honest finding in the building.</p>
+      <div class="doc-ctrl"><span>ACC. 2026-BLK-000</span><span>RECORD COPY · UNREVIEWED</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW TO READ ============ -->
+<section class="sect" id="howto">
+  <div class="wrap narrow">
+    <div class="kicker">Visitor's Guide</div>
+    <div class="placard">
+      <h2>How to read an exhibit</h2>
+      <p>Each exhibit is a single estimate, presented as a diptych. The confidence gauge pinned to the top of your screen <em>should</em> climb as you descend into the evidence. It does not.</p>
+      <div class="grid">
+        <div class="cell">
+          <div class="lbl l">WHAT WE CLAIM TO KNOW</div>
+          <p style="margin:.5em 0 0;font-size:15px">The confident reading — the quotable certainty, the number that anchors the op-ed and the panel. What the field claims with a straight face.</p>
+        </div>
+        <div class="cell">
+          <div class="lbl r">WHAT WE ACTUALLY KNOW</div>
+          <p style="margin:.5em 0 0;font-size:15px">The error bar underneath it — the date, the single source, the hedged wording, the thing nobody can actually see. With the citation.</p>
+        </div>
+      </div>
+      <p style="font-size:15px;color:var(--ash-dim)">Where a number is really a range, you will see the uncertainty drawn as <span class="mono" style="color:var(--ash)">[ 500 ——|—— 600+ ]</span>. The matte-black bars are redactions — but they do not lift. Tap, click, or focus one and it stamps <span class="redact stamped" style="position:relative;cursor:default;min-width:170px;display:inline-block;height:1.3em;vertical-align:middle">placeholder</span>. The joke is the bar never opens; the box never opens. Each exhibit closes with the <strong style="color:var(--steel-l)">inverse error</strong> — the same field, wrong in the opposite direction — and a <strong>Sources</strong> drawer.</p>
+      <div class="creed">EVIDENTIARY STANDARD: China-internal claims (purges, "water in the missiles") are kept hedged, single-source-flagged, and precisely attributed by date. If research conflicts with the fact-check, the fact-check wins.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXHIBITS (rendered) ============ -->
+<div id="exhibits"></div>
+
+<!-- ============ CLOSING ============ -->
+<section class="sect closing" id="closing">
+  <div class="wrap narrow">
+    <div class="kicker">Closing Argument</div>
+    <div class="rule"></div>
+    <h2>The box still doesn't open.</h2>
+    <p>You came in expecting a black box you could eventually pry open with enough collection, enough rigor, enough years. Fourteen of them, in your case. Here is the disappointment the exhibits were built to deliver: the rigor is real and the box still doesn't open. Gordon Chang gave the collapse a date — twice. Milley gave it a Sputnik. The Pentagon gave six hundred warheads a word, "operational," that doesn't mean what it says, and FAS put the number lower.</p>
+    <p>A foreign minister vanished on 25 June 2023 and Beijing has never said why. The most-quoted proof the PLA is hollow — water in the missiles — is a single secondhand leak that may just describe how you store a liquid-fueled missile. We named mirror-imaging decades ago and catch ourselves committing it anyway, on a bias that is unfalsifiable from outside the box it describes.</p>
+    <p>The needle never moves off <b>LOW</b>. Not because we collected too little. Because the box may be shut even to Beijing — and the most honest thing in this building is the gauge that admits it.</p>
+    <div class="verdict">WE DO NOT KNOW.</div>
+    <div class="doc-ctrl" style="border-color:var(--rule-2);color:var(--ash-faint)">
+      <span>END OF EXHIBITION</span><span>ACC. 2026-BLK-000 · FILED UNREVIEWED</span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap narrow">
+    <div class="fnote">
+      <span class="acc">DOCUMENT CONTROL — ACC. 2026-BLK-000</span><br>
+      Compiled from public-record sources: U.S. Department of Defense China Military Power Reports, the Federation of American Scientists / Bulletin of the Atomic Scientists, the Center for Strategic &amp; International Studies (CSIS), RAND, the Jamestown Foundation, War on the Rocks, the Carnegie Endowment, the CIA Center for the Study of Intelligence, and contemporaneous reporting from the Financial Times, Bloomberg, Wall Street Journal, NPR, CNN, and others. China-internal claims (the 2023–2025 purges; the "water in the missiles" leak) are attributed by date and flagged single-source or secondhand where they are. Figures reflect the public record as of mid-2026.
+      <span class="wink">Document control: every prior wing in this museum ends "reviewed J.S." This wing cannot be reviewed. The reviewer attempted to assign a confidence rating and the gauge returned LOW; he attempted to verify the contents and the box did not open. Filed unreviewed, by design. CONFIDENCE: LOW. (We note, for the record, that whether this caveat is itself mirror-imaged is unfalsifiable from outside the analyst.)</span>
+      <span class="meta">No optimism module. No call to action. The museum does not editorialize past the evidence — which, here, runs out early.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   THE BLACK BOX — exhibit data + behavior
+   Content honors the verify[] fact-check verdicts:
+   - China-internal claims (purges, "water in the missiles")
+     kept hedged, dated, and precisely attributed; single-source
+     / secondhand flagged.
+   - Sputnik launch corrected to 27 July 2021; DF-21D "never
+     tested" softened (Aug 2020 SCS firing noted).
+   - Vanishing Officials: the seven co-purged generals were
+     NAMED, not anonymous; the opacity is MOTIVE, not identity;
+     Li Shangfu's death sentence was JOINT with Wei Fenghe; the
+     real tell was He's name missing from wreaths at Xu Qiliang's
+     funeral (8 June 2025).
+   - "More than 600": FAS ~500 dated early-2024; budget band
+     flagged as incommensurable methods; PPP at 36-38%.
+   - Mirror-imaging: "project own mind-set" line attributed to
+     Jack Davis's intro, not Heuer; "hard to score from outside."
+   - No-war-since-1979: 565 covers THREE slogans; pinyin fixed.
+   The confidence gauge stays pinned at LOW for every exhibit.
+   ============================================================ */
+const EXHIBITS = [
+  {
+    id:"coming-collapse", rn:"I", tab:"Collapse",
+    title:"The Coming Collapse of China, Forever",
+    nick:"A decades-long bet that keeps getting doubled down — the field's most quotable certainty, and it comes with a date.",
+    stamps:[{t:"Falsified Twice",k:""},{t:"Confidence: Low",k:"low"}],
+    gauge:{readout:"ERROR BAR SPANS “IMMINENT COLLAPSE” TO “UNSTOPPABLE RISE”", dir:"INFLATION"},
+    left:[
+      "The regime is about to fall. In <i>The Coming Collapse of China</i> (Random House, 2001), Gordon G. Chang wrote that the People's Republic had “five years, perhaps ten, before it falls” — pinning the Party's demise to a roughly 2006–2011 window (the “~2011” deadline is derived arithmetic, not a date Chang printed in 2001).",
+      "This was not a fringe view dressed up; it was a confident, book-length forecast from a credentialed China hand, and it sat inside a much older “China is about to break” genre that recurs reliably in Western analysis. The collapse call is the field's most legible, most repeatable, most quotable certainty. It comes with a date. It comes with a mechanism — banks, debt, legitimacy, the Party. It comes, every few years, with a fresh edition."
+    ],
+    right:[
+      "The 2011 deadline passed and the Party did not fall. Rather than retire the thesis, Chang re-set the clock: in <i>Foreign Policy</i> on 29 December 2011 he wrote, “Instead of 2011, the mighty Communist Party of China will fall in 2012. Bet on it.” It didn't, and he made <i>Foreign Policy</i>'s “10 Worst Predictions” list twice.",
+      "BUT — and this is the whole point of this box — the inverse error is just as real, and we must not commit it here to feel clever. China's growth HAS slowed hard: official 2024 GDP growth was 5.0% (NBS) — itself a sharp deceleration from the near-double-digit decades, and a figure independent shops (Rhodium, Fed staff) argue overstates true growth — with the IMF projecting deceleration toward ~3.5% by 2030 absent reforms, amid a property crash, debt overhang, and a population that shrank in 2022 for the first time in 60+ years and again in 2023.",
+      "The honest reading is not “collapse-callers are uniquely foolish.” It is that the field is overconfident in BOTH directions — and that the box may be opaque even to the people running it. <b>That last clause is interpretive thesis, not a sourced finding.</b>"
+    ],
+    headline:"Gordon G. Chang, <i>The Coming Collapse of China</i> (Random House, 2001): the CCP had <b>“five years, perhaps ten”</b> — i.e., it would fall by ~2011. It did not. When the date lapsed he rescheduled it to 2012 (<i>Foreign Policy</i>, 29 Dec 2011, “Bet on it”). It did not. He made FP's “10 Worst Predictions” list twice.",
+    quote:{t:"Instead of 2011, the mighty Communist Party of China will fall in 2012. Bet on it.", note:"Gordon Chang, Foreign Policy, 29 Dec 2011 — redacted; the bar will not lift", cite:"Quote verbatim. The screen-reader text behind the bar is the prediction; the visible stamp is what the gauge actually returns."},
+    contrast:"The opposite trap is equally live, and equally credentialed. The same era that mocked Chang's collapse clock also produced confident “unstoppable rise” forecasts that under-priced China's property crash, debt overhang, and demographic cliff. <b>Pick a direction — collapse or juggernaut — and a China hand will defend it from a panel, with a date attached.</b> The 5.0% official growth figure is itself contested downward by independent estimators, which only deepens the opacity rather than resolving it.",
+    sources:[
+      {s:"Book",t:"Gordon G. Chang, The Coming Collapse of China (Random House, 2001) — “five years, perhaps ten, before it falls”",y:"2001",u:"https://en.wikipedia.org/wiki/The_Coming_Collapse_of_China",claim:"The 2001 book's introduction states 'The People's Republic has five years, perhaps ten, before it falls.' Cite the book directly; the encyclopedia entry is a finding aid."},
+      {s:"FP",t:"The Coming Collapse of China: 2012 Edition (Foreign Policy)",y:"2011",u:"https://foreignpolicy.com/2011/12/29/the-coming-collapse-of-china-2012-edition/",claim:"Chang's 29 Dec 2011 article revising the failed 2011 prediction to 2012; he made FP's '10 Worst Predictions' list twice."},
+      {s:"Dipl.",t:"Why Do People Keep Predicting China's Collapse? (The Diplomat)",y:"2015",u:"https://thediplomat.com/2015/03/why-do-people-keep-predicting-chinas-collapse/",claim:"China-collapse predictions form a recurring genre that repeatedly fails to materialize."},
+      {s:"NBS",t:"National Economy Witnessed Steady Progress… in 2024 (NBS of China)",y:"2025",u:"https://www.stats.gov.cn/english/PressRelease/202501/t20250117_1958330.html",claim:"Official 2024 GDP grew 5.0% year-on-year — the official number, which independent estimators argue overstates true growth."},
+      {s:"CFR",t:"China's Population Decline Continues (Council on Foreign Relations)",y:"2024",u:"https://www.cfr.org/articles/chinas-population-decline-continues",claim:"China's population fell in 2022 for the first time in 60+ years and declined again in 2023."}
+    ],
+  },
+  {
+    id:"sputnik-that-wasnt", rn:"II", tab:"Sputnik",
+    title:"The Sputnik Moment That Wasn't",
+    nick:"A field that swings from panic to complacency and calls it analysis — panicking over a glide vehicle it could not confirm while under-counting a fleet it could photograph.",
+    stamps:[{t:"Panic",k:""},{t:"Then Complacency",k:"ash"},{t:"Confidence: Low",k:"low"}],
+    gauge:{readout:"WHAT WAS TESTED: UNCLEAR · DIRECTION OF ERROR: BOTH", dir:"INFLATION"},
+    left:[
+      "On 27 October 2021, Chairman of the Joint Chiefs Gen. Mark Milley, on Bloomberg's “The David Rubenstein Show,” said of a Chinese weapons test: “I don't know if it's quite a Sputnik moment, but I think it's very close to that. It has all of our attention.”",
+      "The trigger was a <i>Financial Times</i> scoop (Sevastopulo &amp; Hille, 16 October 2021) reporting that on 27 July 2021 China had launched — on a Long March 2C — a nuclear-capable hypersonic glide vehicle on a partial-orbital trajectory through space before gliding toward its target. Per the FT, citing people briefed on US intelligence, the test showed China was “far more advanced than US officials realised.” The confident headline wrote itself: a new Sputnik, a surprise space-nuke, a capability gap."
+    ],
+    right:[
+      "Less than we said. The glide vehicle reportedly MISSED its target by about two dozen miles — and on 18 October 2021 China's foreign ministry (Zhao Lijian) publicly called the July launch a “routine test” of a reusable space vehicle, “not a missile.” James Acton of the Carnegie Endowment wrote (21 October 2021): “this is no Sputnik moment — partly because it's not entirely clear what was tested, but mostly because the threat of a Chinese nuclear attack on the United States isn't remotely new,” noting China has been able to hit the US with nuclear warheads since the 1980s.",
+      "Years later the box stays shut: the DoD's 2024 report still hedges that China “probably is developing” a fractional orbital bombardment system, with no public confirmation of at-scale deployment. The same field that panicked over the DF-21D “carrier-killer” — never publicly demonstrated against a defended, maneuvering warship at sea (the closest case, an unconfirmed Chinese claim from an August 2020 South China Sea firing, was against an undefended target) — ALSO under-called the thing it could literally count: PLA Navy hulls. The pendulum doesn't measure China. It measures us."
+    ],
+    headline:"Milley called the test “very close” to a <b>“Sputnik moment”</b> (27 Oct 2021) — yet the glide vehicle reportedly <b>missed by ~24 miles</b> (FT, 16 Oct 2021), and as of the DoD's December 2024 report the system is still only one China <b>“probably is developing.”</b>",
+    quote:{t:"This is no Sputnik moment — partly because it's not entirely clear what was tested.", note:"James Acton, Carnegie Endowment, 21 Oct 2021 — redacted; the bar will not lift", cite:"“Circling the globe” is the FT's loose shorthand; a fractional-orbital system by design does not complete a full orbit — which is what makes it ‘fractional.’"},
+    contrast:"The opposite whiff, same field. While panicking over one unconfirmed glide vehicle, the US under-counted the fleet it could see: the DoD's <b>2020</b> China Military Power Report conceded the PLA Navy was already the largest in the world, ~<b>350 ships</b> versus a US Navy of ~293 — a quantity nobody had to infer through a black box, and analysts still lowballed for years. (The 2021 report updated the count to ~355; keep the report-years straight.) <b>The same instrument over-reads what it can't see and under-reads what it can.</b>",
+    sources:[
+      {s:"CBS",t:"Milley says China's hypersonic test was almost a ‘Sputnik moment’",y:"2021",u:"https://www.cbsnews.com/news/china-hypersonic-missile-sputnik-moment/",claim:"Milley, Bloomberg 'David Rubenstein Show,' 27 Oct 2021: 'I don't know if it's quite a Sputnik moment, but I think it's very close to that. It has all of our attention.' Verified verbatim."},
+      {s:"FT/CNBC",t:"China surprises U.S. with nuclear-capable hypersonic missile test, FT reports",y:"2021",u:"https://www.cnbc.com/2021/10/17/china-surprises-us-with-nuclear-capable-hypersonic-missile-test-ft-reports.html",claim:"FT (Sevastopulo & Hille, 16 Oct 2021), citing people briefed on US intelligence: a hypersonic glide vehicle launched 27 July 2021 (Long March 2C) that missed by ~two dozen miles; China 'far more advanced than US officials realised.'"},
+      {s:"Carn.",t:"China's Tests Are No Sputnik Moment (Carnegie, James M. Acton)",y:"2021",u:"https://carnegieendowment.org/2021/10/21/china-s-tests-are-no-sputnik-moment-pub-85625",claim:"Acton, 21 Oct 2021: 'this is no Sputnik moment — partly because it's not entirely clear what was tested…'; China has been able to hit the US with nuclear warheads since the 1980s."},
+      {s:"APLN",t:"Chinese Fractional Orbital Bombardment (APLN policy brief)",y:"2025",u:"https://www.apln.network/analysis/policy-briefs/chinese-fractional-orbital-bombardment",claim:"China has not officially confirmed a FOBS weapons test; DoD's 2024 report says China 'probably is developing' a FOBS, with no indication of deployment as of early 2025."},
+      {s:"Naval",t:"DoD 2021 CMPR: PLAN is the Largest Navy in the World (Naval News)",y:"2021",u:"https://www.navalnews.com/naval-news/2021/11/us-dods-2021-china-military-power-report-plan-is-the-largest-navy-in-the-world/",claim:"2020 CMPR put the PLAN at ~350 ships vs. a US battle force of ~293; the 2021 CMPR updated it to ~355."},
+      {s:"Dipl.",t:"The DF-21D or ‘Carrier Killer’: An Instrument of Deception? (The Diplomat)",y:"2013",u:"https://thediplomat.com/2013/04/the-df-21d-or-carrier-killer-an-instrument-of-deception/",claim:"The DF-21D has not been publicly demonstrated against a defended, maneuvering ship at sea; early 'carrier-killer' claims outran demonstrated kill-chain capability. (Predates the Aug 2020 SCS firing noted in the body.)"}
+    ],
+  },
+  {
+    id:"more-than-600", rn:"III", tab:"600 Warheads",
+    title:"“More Than 600”",
+    nick:"In which the most-cited PLA number is not a number but a confidence interval wearing a number's clothes.",
+    stamps:[{t:"Estimate ±100",k:""},{t:"“Operational” ≠ Deployed",k:"ash"},{t:"Confidence: Low",k:"low"}],
+    gauge:{readout:"WARHEADS 500–600+, BAR ±100 · BUDGET $231B–$471B · HEDGED WORDING ALL THE WAY DOWN", dir:"INFLATION"},
+    left:[
+      "The Pentagon's flagship China Military Power Report (CMPR 2024, released 18 December 2024) states the PRC “had more than 600 operational nuclear warheads in its stockpile” as of mid-2024 and “will probably have over 1,000 operational nuclear warheads by 2030.” (Earlier editions — specifically the 2022 report — projected ~1,500 by 2035, a figure DoD itself stopped publishing.)",
+      "The same report assesses the PLA Navy at “over 370 ships and submarines,” growing to 395 by 2025 and 435 by 2030 — the world's largest navy by hull count. And China's announced 2024 defense budget was 1.67 trillion yuan (~$231 billion). These are the figures that anchor congressional testimony, op-eds, and procurement debates. They get cited as facts."
+    ],
+    right:[
+      "Each “fact” is an error bar. The word “operational” in “600 operational” does NOT mean deployed-and-ready the way it does for US or Russian forces — per FAS, DoD uses it for the entire stockpile (deployed, operational, and reserve), and the vast majority of Chinese warheads are assessed to sit in central storage, not mated to launchers. The leading independent estimate published that same year (Kristensen et al., FAS / Bulletin of the Atomic Scientists, early 2024) put the stockpile near ~500 — roughly 100 BELOW DoD, though some of that gap is a ~6-month timing offset — and warned that “analyzing and estimating China's nuclear forces is challenging, particularly given the relative lack of state-originating data.” Two rigorous shops, ~100 warheads apart, both hedging.",
+      "The budget is worse, and the worse part is that the numbers are not even measuring the same thing. The ~$231B announced figure, market-exchange-rate estimates (SIPRI ~$314B, IISS ~$325B), DoD's own implied “40–90% higher” range (~$330–450B), and one PPP-adjusted academic study (~$471B, which TNSR pegs at 36–38% of comparable US spending) are incommensurable methods stacked into one band, not four estimates of a single quantity. The honest answer to “how big is the PLA's arsenal/budget?” is a range you could drive a carrier strike group through."
+    ],
+    errbar:{label:"The most-quoted PLA nuclear number, drawn as geometry", body:"WARHEAD STOCKPILE, 2024:\n<span class=\"lo\">FAS/Bulletin ~500</span>  <span class=\"br\">[ 500 ——|—— 600+ ]</span>  <span class=\"hi\">DoD “more than 600”</span>\n           error bar ≈ ±100 — before you argue what “operational” means\n\nDEFENSE BUDGET, 2024 (incommensurable methods):\n<span class=\"lo\">official $231B</span> <span class=\"br\">[ $231B —— $314B —— $325B —— $471B ]</span> <span class=\"hi\">PPP $471B</span>\n               official · SIPRI · IISS · PPP — same military, no agreed number"},
+    headline:"DoD says <b>“more than 600 operational”</b> warheads (CMPR 2024, mid-2024); the leading independent estimate published that same year was <b>~500</b>, with most assessed to be in storage, not deployed (FAS/Bulletin, early 2024). The most-quoted PLA nuclear number has an error bar of roughly <b>±100</b> — before you even argue about what “operational” means.",
+    quote:{t:"What DoD calls China's operational warheads is equivalent to DoD's entire nuclear warhead stockpile, whether deployed, operational, or reserve.", note:"FAS, on the 2024 CMPR's terminology — redacted; the bar will not lift", cite:"Kristensen, Korda, Johns &amp; Knight, FAS / Bulletin of the Atomic Scientists, 2024: “Analyzing and estimating China's nuclear forces is challenging, particularly given the relative lack of state-originating data.”"},
+    contrast:"The inverse error hides inside the same report. The PLA Navy figure — “over 370 ships,” the largest navy on earth by hull count — is the one number in this exhibit nobody had to infer through a black box, and the field <b>under-counted it for years</b>. So the same instrument that inflates an unseeable, hedged warhead total simultaneously lowballed a countable, photographable fleet. <b>The error runs both ways, in the same document.</b>",
+    sources:[
+      {s:"DoD",t:"Military and Security Developments Involving the PRC 2024 (China Military Power Report)",y:"2024",u:"https://media.defense.gov/2024/Dec/18/2003615520/-1/-1/0/MILITARY-AND-SECURITY-DEVELOPMENTS-INVOLVING-THE-PEOPLES-REPUBLIC-OF-CHINA-2024.PDF",claim:"DoD: PRC had 'more than 600 operational nuclear warheads' as of mid-2024, 'over 1,000 by 2030'; PLA Navy 'over 370 ships'; actual military spending 40–90% above the announced budget."},
+      {s:"FAS",t:"The 2024 DOD China Military Power Report — on the ‘operational’ terminology",y:"2024",u:"https://fas.org/publication/the-2024-dod-china-military-power-report/",claim:"FAS: DoD's 'operational' label covers the entire stockpile, the vast majority assessed to be in storage; 'the breakdown of the DOD estimate comes with considerable uncertainty.'"},
+      {s:"FAS",t:"Chinese Nuclear Forces, 2024: A ‘Significant Expansion’ (Bulletin of the Atomic Scientists)",y:"2024",u:"https://fas.org/publication/chinese-nuclear-forces-2024-a-significant-expansion/",claim:"Leading independent estimate (published early 2024): ~500 warheads (440 available for delivery); 'analyzing and estimating China's nuclear forces is challenging, particularly given the relative lack of state-originating data.'"},
+      {s:"CSIS",t:"What Does China Really Spend on its Military? (ChinaPower)",y:"2024",u:"https://chinapower.csis.org/military-spending/",claim:"Official 2024 budget ~$231B; SIPRI ~$313.7B, IISS ~$325B; the official figure excludes R&D, parts of the space program, paramilitary, and more."},
+      {s:"TNSR",t:"Estimating China's Defense Spending: How to Get It Wrong (and Right)",y:"2024",u:"https://tnsr.org/2024/06/estimating-chinas-defense-spending-how-to-get-it-wrong-and-right/",claim:"A PPP-adjusted estimate puts 2024 spending ~$471B — about 1.4x the market-exchange-rate level and ~36–38% of comparable US spending. PPP answers a different question; it is one rigorous method, not consensus."}
+    ],
+  },
+  {
+    id:"mirror-imaging", rn:"IV", tab:"Mirror-Imaging",
+    title:"Everybody Else Is Going to Work Like We Work",
+    nick:"The mirror we mistook for a window — a bias the field named a quarter-century ago and still catches itself committing.",
+    stamps:[{t:"Named 1999",k:""},{t:"Still Live",k:"ash"},{t:"Confidence: Low",k:"low"}],
+    gauge:{readout:"BIAS NAMED 1999 · HARD TO SCORE FROM OUTSIDE THE BOX", dir:"COMPLACENCY"},
+    left:[
+      "That a trained analyst, fed enough intelligence, can reason out what Beijing — or Delhi, or Pyongyang — will do. The discipline's foundational text says otherwise. In <i>Psychology of Intelligence Analysis</i> (CIA Center for the Study of Intelligence, 1999), Richards J. Heuer Jr. names the cardinal sin: mirror-imaging — to “mirror-image—that is, to assume that the other country's leaders think like we do. The analyst assumes that the other country will do what we would do if we were in their shoes” (Chapter 14, “Exposure to Alternative Mind-Sets”).",
+      "Heuer's framing in that chapter is the giveaway: “If analysts fail to understand the foreign culture, they will not see issues as the foreign government sees them.” As the CIA edition's editor, Jack Davis, summarized Heuer in his introduction: when the hard evidence runs out — and on a closed system it always runs out — “the tendency to project the analyst's own mind-set takes over.”"
+    ],
+    right:[
+      "The field has named the disease for a quarter-century and still catches it. The case study is documented, not hypothetical. After US intelligence was blindsided by India's May 1998 nuclear tests, DCI George Tenet's review chair, retired Vice Adm. David Jeremiah, diagnosed it on the record (2 June 1998): “FIRST OF ALL, WE HAD A MIND SET THAT SAID EVERYBODY ELSE IS GOING TO WORK LIKE WE WORK.” The fix prescribed in 1998 — systematically consult outside regional experts — is the same fix Heuer prescribes.",
+      "On China the trap is structural and unresolved: the standing default is that Beijing weighs costs as Washington would. CAVEAT (CONFIDENCE: LOW): whether any given current China estimate is mirror-imaged is hard to score from outside — the box stays closed, so the warning about the bias cannot easily be checked. (Heuer's own remedies — competing-hypotheses analysis, structured outside review — are attempts to make the bias detectable, which cuts against treating it as flatly unfalsifiable.) We know the failure mode has a name. We do not know we have stopped committing it."
+    ],
+    headline:"<b>“FIRST OF ALL, WE HAD A MIND SET THAT SAID EVERYBODY ELSE IS GOING TO WORK LIKE WE WORK.”</b> — retired Vice Adm. David E. Jeremiah, 2 June 1998 press briefing diagnosing the US failure to predict India's nuclear tests (transcript via FAS; corroborated by CRS Report 98-672).",
+    quote:{t:"Do not fill gaps in your knowledge by assuming that the other side is likely to act in a certain way because that is how the US Government would act.", note:"Heuer, “Checklist for Analysts,” 1999 — redacted; the bar will not lift", cite:"The bias is named, prescribed against, and taught — and the gauge still returns LOW, because whether the current estimate is free of it cannot be scored from outside the box it describes."},
+    contrast:"Note the direction of this error: not inflation but <b>complacency</b> — the quiet assumption that an adversary's calculus mirrors ours. Per a 2023 Atlantic Council brief (Jonathan Corrado), US officials in 1950 “could not imagine how communist China… would be willing to trade blows with a superpower, nuclear-armed United States,” and so discounted intervention in Korea — a contested historical interpretation, not a settled fact. <b>The same field that over-reads a hypersonic test under-reads an adversary's willingness to surprise it. Both are failures of imagination; they just point opposite ways.</b>",
+    sources:[
+      {s:"CIA",t:"Heuer, Psychology of Intelligence Analysis (full PDF, Center for the Study of Intelligence)",y:"1999",u:"https://www.cia.gov/resources/csi/static/Pyschology-of-Intelligence-Analysis.pdf",claim:"Heuer names mirror-imaging (Ch. 14): 'assume that the other country's leaders think like we do… will do what we would do if we were in their shoes'; checklist: 'Do not fill gaps… because that is how the US Government would act.'"},
+      {s:"CIA",t:"Psychology of Intelligence Analysis (excerpts, Ch. 14 ‘Exposure to Alternative Mind-Sets’)",y:"1999",u:"https://www.bmbs.org/febrero/1D_Psychology%20of%20Analysis%20EXCERPTS.pdf",claim:"The 'project the analyst's own mind-set takes over' line is from Jack Davis's editor's introduction summarizing Heuer, not Heuer's own prose — attributed accordingly."},
+      {s:"FAS",t:"Jeremiah News Conference / India Nuclear Test Intelligence Failure (transcript)",y:"1998",u:"https://irp.fas.org/news/1998/06/980602-fail.htm",claim:"Jeremiah, 2 June 1998: 'FIRST OF ALL, WE HAD A MIND SET THAT SAID EVERYBODY ELSE IS GOING TO WORK LIKE WE WORK,' and recommended systematic use of outside regional experts."},
+      {s:"CRS",t:"U.S. Intelligence and India's Nuclear Tests: Lessons Learned (CRS 98-672)",y:"1998",u:"https://www.everycrsreport.com/reports/98-672.html",claim:"Confirms the IC had no advance knowledge of India's 11 May 1998 tests, the Jeremiah review, and the 'mindset' recommendation for outside regional experts."},
+      {s:"AtlC",t:"Biases blind us to the risk of Chinese military intervention in Korea (Atlantic Council, Corrado)",y:"2023",u:"https://www.atlanticcouncil.org/in-depth-research-reports/issue-brief/biases-blind-us-to-the-risk-of-chinese-military-intervention-in-korea/",claim:"Argues US analysts in 1950 'could not imagine' Chinese intervention in Korea — a contested historical interpretation, labeled as such."}
+    ],
+  },
+  {
+    id:"vanishing-officials", rn:"V", tab:"Vanishings",
+    title:"The Vanishing Officials",
+    nick:"A leadership you cannot see — the disappearance dates are documented; the reasons are redacted by Beijing.",
+    stamps:[{t:"Dates: Confirmed",k:""},{t:"Motives: Redacted",k:"ash"},{t:"Confidence: Low",k:"low"}],
+    gauge:{readout:"DATES OF DISAPPEARANCE: CONFIRMED · REASONS: [REDACTED BY BEIJING]", dir:"COMPLACENCY"},
+    left:[
+      "The standard narrative reads like a clean ledger of an anti-corruption purge. Foreign Minister Qin Gang fell. Defense Minister Li Shangfu fell. CMC Political Work Department director Adm. Miao Hua fell. CMC Vice Chairman He Weidong fell. Confident commentary supplies the motives on demand — corruption, an affair, a factional knife-fight, Xi consolidating, Xi losing control — pick one, and a think-tank panel will defend it.",
+      "VERIFIED, NARROWLY: each removal is real and officially dated. Qin Gang: last seen 25 June 2023, removed as foreign minister 25 July 2023 (207 days — shortest-serving in PRC history). Li Shangfu: last seen 29 August 2023, removed 24 October 2023 (~7 months — shortest-serving defense minister). Miao Hua: suspended for “suspected serious violations of discipline,” announced 28 November 2024. He Weidong: last confirmed in public early-to-mid March 2025; expelled 17 October 2025. That is the tidy version a black-box-watcher is tempted to publish, because a dossier with blank fields does not get retweeted."
+    ],
+    right:[
+      "The dates of the holes. Almost nothing about the holes themselves. At the moment of each removal, Beijing offered NO explanation — Xinhua and the foreign ministry simply went silent on Qin Gang; the NPC decree on Li Shangfu gave no reason. Everything richer than “removed” is an error bar. <b>Qin Gang:</b> the affair-and-secret-child story rests entirely on UNNAMED sources (WSJ, 19 Sep 2023; FT, 26 Sep 2023). No Chinese authority has ever confirmed why he was removed; the “health reasons” line (spokesperson Wang Wenbin, 11 July 2023) was the only official word, and almost certainly not the reason.",
+      "<b>Li Shangfu:</b> the corruption read began as an outside US-intelligence assessment relayed to the FT (Sept 2023) — not an opened box — but Beijing later corroborated it (expelled from the CCP for bribery 27 June 2024; on 7 May 2026 sentenced to death with a two-year reprieve, jointly with his predecessor Wei Fenghe). That makes his the LESS opaque case; do not flatten it with Qin Gang's still-unexplained one.",
+      "<b>He Weidong</b> is the purest specimen of opacity: the FT reported his arrest on 10 April 2025, yet China said nothing official for ~six months — until the 17 October 2025 expulsion. That announcement named him, Miao Hua, AND seven other generals (He Hongjun, Wang Xiubin, Lin Xiangyang, Qin Shutong, Yuan Huazhi, Wang Houbin, Wang Chunning), citing only “exceptionally large amounts of money” and “extremely negative impacts.” The opacity is about MOTIVE, not identity — we know WHO; we do not know WHY. He is the first sitting CMC vice chairman from a career/professional military background purged since the Cultural Revolution. Whether this was corruption, faction, loyalty insurance, or something with no Western analogue, the box stays shut. It may be shut to most of Beijing too."
+    ],
+    headline:"Qin Gang served <b>207 days</b> as foreign minister, then vanished from public view on <b>25 June 2023</b> and was removed on 25 July 2023 — and to date China has never officially stated why (Xinhua and the foreign ministry gave no explanation; “health reasons,” from spokesperson Wang Wenbin on 11 July 2023, was the only on-record line). Source: Wikipedia / NPR / AP / Al Jazeera, 2023.",
+    quote:{t:"He Weidong's name was the only Politburo member's absent from the floral-wreath tributes at Xu Qiliang's funeral, Babaoshan, 8 June 2025 — the tell that something was wrong.", note:"The real signal China-watchers had — redacted; the bar will not lift", cite:"For ~6 months the world's leading China-watchers read an absence, not a statement. The motive remains officially unexplained. CONFIDENCE: LOW. (China-internal; precisely attributed by date.)"},
+    contrast:"This is the complacency error's mirror image: not under-reading a threat but <b>over-reading a redaction</b>. The temptation is to fill the blank fields with a confident motive — and Western coverage briefly did exactly that, reporting the seven co-purged generals as “anonymous” when they had in fact been named, and treating Li Shangfu's joint sentencing as his alone. <b>The dates are primary-source fact; the stories we hang on them are inference.</b> An honest dossier leaves the motive field blank and says so.",
+    sources:[
+      {s:"Wiki",t:"Qin Gang",y:"2024",u:"https://en.wikipedia.org/wiki/Qin_Gang",claim:"Last appeared 25 June 2023; 'health reasons' cited 11 July 2023; removed 25 July 2023 after 207 days (shortest-serving FM); no official explanation ever given; affair allegations sourced only to unnamed WSJ/FT sources."},
+      {s:"NPR",t:"China replaces foreign minister Qin Gang, who disappeared from public eye",y:"2023",u:"https://www.npr.org/2023/07/25/1189911676/china-replaces-foreign-minister-qin-gang-who-disappeared-from-public-eye-last-mo",claim:"Qin replaced by Wang Yi 25 July 2023; Chinese state media gave no explanation."},
+      {s:"Wiki",t:"Li Shangfu",y:"2026",u:"https://en.wikipedia.org/wiki/Li_Shangfu",claim:"Last seen 29 Aug 2023; removed 24 Oct 2023 with no official reason; expelled from CCP for bribery 27 June 2024; death sentence with 2-year reprieve 7 May 2026, jointly with predecessor Wei Fenghe; US corruption read first attributed to US officials via the FT (Sept 2023)."},
+      {s:"State",t:"China expels 9 senior officials, former officials from CPC, military (State Council)",y:"2025",u:"https://english.www.gov.cn/news/202510/17/content_WS68f244ddc6d00ca5f9a06dec.html",claim:"17 Oct 2025: He Weidong and Miao Hua expelled alongside seven NAMED generals; wording cites 'exceptionally large amounts of money' and 'extremely negative impacts.' The seven were named, not anonymous."},
+      {s:"Wiki",t:"He Weidong",y:"2025",u:"https://en.wikipedia.org/wiki/He_Weidong",claim:"CMC vice chairman from 23 Oct 2022; FT reported his arrest 10 April 2025; no official Chinese acknowledgment until the 17 Oct 2025 expulsion; first sitting CMC vice chairman from a career-military background purged since the Cultural Revolution."},
+      {s:"ORCA",t:"The Disappearance of CMC Vice Chairman General He Weidong (OR China Observatory)",y:"2025",u:"https://orcasia.org/article/1145/the-disappearance-of-cmc-vice-chairman-general-he-weidong",claim:"He's last confirmed appearances were early-to-mid March 2025; his absence from later events triggered speculation with no formal announcement — underscoring the opacity of CCP elite-politics personnel decisions."}
+    ],
+  },
+  {
+    id:"water-in-the-missiles", rn:"VI", tab:"Water in Missiles",
+    title:"Water in the Missiles",
+    nick:"A second-hand whisper about someone else's failure — the most-quoted proof the PLA is hollow is itself the best illustration of how thin our knowledge of the PLA is.",
+    stamps:[{t:"Single-Source",k:""},{t:"Secondhand",k:"ash"},{t:"Unverified",k:"low"}],
+    gauge:{readout:"SINGLE-SOURCE, SECONDHAND, UNVERIFIED · THE BOX MAY BE OPAQUE TO BEIJING TOO", dir:"COMPLACENCY"},
+    left:[
+      "On 6 January 2024, Bloomberg reported that US intelligence assessments — which Bloomberg stated it could not independently verify, resting on anonymous sources familiar with the intelligence — had concluded that corruption inside China's PLA Rocket Force and defense-industrial base was so severe it degraded combat readiness. The headline detail traveled the world in hours: per Bloomberg, the assessments cited “nuclear missiles that were filled with water instead of fuel and lids for missile silos that do not function properly.”",
+      "The strategic conclusion attached to it was just as quotable: US officials reportedly judged that Xi Jinping is “less likely to contemplate major military action in the coming years than would otherwise have been the case.” This arrived atop a real, visible event — the 2023 purge that replaced Rocket Force commander Li Yuchao by late July 2023 (Wang Houbin promoted 31 July 2023) and removed Defense Minister Li Shangfu (24 Oct 2023; expelled from the CCP June 2024). The purge is documented. The water is reported."
+    ],
+    right:[
+      "Almost nothing, firsthand. Every load-bearing detail traces to a single sourcing chain — anonymous descriptions of classified US intelligence assessments, relayed by Bloomberg, which itself flagged that the assessments could not be independently verified. We are not looking inside the Rocket Force; we are reading a leak about a US estimate about a black box. Notably, DoD's own October 2023 China nuclear report never publicly cited water-in-missiles or non-functional silo lids — itself a tell.",
+      "And the most vivid detail is the shakiest: technical commentators (Asia Times; the Weapons &amp; Strategy substack; FAS context; and as Elliot Ji noted in <i>War on the Rocks</i>, 23 Jan 2024, “some sources contested the ‘water-filled missile’ story, as liquid-fueled missiles are normally empty to prevent accidents”) point out that China's liquid-fueled missiles are normally STORED EMPTY precisely to prevent corrosion — so a missile “filled with water” may describe routine inert storage, a translation artifact, or a garbled secondhand image, not sabotage-by-graft. (This is the most likely benign reading, not a proven debunk; the referent missile type is unspecified.)",
+      "The irony is total: an item meant to prove the PLA is hollow is itself a near-perfect illustration of how thin, mediated, and unfalsifiable our knowledge of the PLA actually is. The opacity may extend to Beijing too — <b>if</b> the assessments are right, Xi may have learned the lids didn't work only by purging the people who told him they did. That clause is explicitly conditional. WE DO NOT KNOW. CONFIDENCE: LOW."
+    ],
+    headline:"Bloomberg (6 Jan 2024), citing anonymous descriptions of US intelligence assessments it stated it <b>could not independently verify</b>, reported PLARF corruption including <b>“nuclear missiles that were filled with water instead of fuel and lids for missile silos that do not function properly.”</b> A single-source, secondhand claim.",
+    quote:{t:"Some sources contested the ‘water-filled missile’ story, as liquid-fueled missiles are normally empty to prevent accidents.", note:"Elliot Ji, War on the Rocks, 23 Jan 2024 — redacted; the bar will not lift", cite:"Bloomberg explicitly noted the US intelligence assessments could not be independently verified (6 Jan 2024). China-internal; secondhand; single-source-flagged."},
+    contrast:"Keep the purge and the water on opposite sides of the evidentiary line. The <b>PURGE is hard fact</b> — Li Yuchao replaced by late July 2023; Li Shangfu removed 24 Oct 2023, expelled June 2024; roughly 15 named officials swept up (Ji), plus the later NPC expulsions; “dozens” is colloquial, not a verified count. The <b>WATER is a single-source, secondhand intelligence leak</b>, contested even within China-watching. The threat-deflation read (“the PLA is hollow, so Xi won't move”) is exactly the complacency error this museum warns about — built on the thinnest evidence on the wall.",
+    sources:[
+      {s:"Bloom.",t:"US Intelligence Shows Flawed China Missiles Led Xi Jinping to Purge Military",y:"2024",u:"https://www.bloomberg.com/news/articles/2024-01-06/us-intelligence-shows-flawed-china-missiles-led-xi-jinping-to-purge-military",claim:"Original report (6 Jan 2024), citing anonymous descriptions of US assessments it could not independently verify: PLARF corruption including missiles filled with water and silo lids that don't function; Xi 'less likely to contemplate major military action.'"},
+      {s:"ACA",t:"Chinese Military Purge Said to Show Corruption, Weakness (Arms Control Today)",y:"2024",u:"https://www.armscontrol.org/act/2024-03/news/chinese-military-purge-said-show-corruption-weakness",claim:"Confirms the verbatim Bloomberg phrasing and the 'less likely to contemplate major military action' line, attributed to an unidentified US source via Bloomberg's 6 Jan report."},
+      {s:"WotR",t:"Rocket-Powered Corruption: Why the Missile Industry Became the Target (Elliot Ji)",y:"2024",u:"https://warontherocks.com/rocket-powered-corruption-why-the-missile-industry-became-the-target-of-xis-purge/",claim:"Notes 'some sources contested the water-filled missile story, as liquid-fueled missiles are normally empty to prevent accidents'; documents ~15 named military/defense officials purged from July 2023."},
+      {s:"NPR/AP",t:"China removes Li Shangfu as defense minister, out of public eye for 2 months",y:"2023",u:"https://www.npr.org/2023/10/24/1208187978/china-removes-defense-minister-li-shangfu",claim:"Li Shangfu removed 24 October 2023 after disappearing from public view in late summer 2023."},
+      {s:"Wiki",t:"2023 People's Liberation Army Rocket Force corruption case",y:"2024",u:"https://en.wikipedia.org/wiki/2023_Rocket_Force_corruption_case",claim:"Rocket Force commander Li Yuchao replaced by late July 2023 (Wang Houbin promoted 31 July 2023); ~15 named officials plus later expulsions; full list and specifics undisclosed."}
+    ],
+  },
+  {
+    id:"no-war-since-1979", rn:"VII", tab:"Untested Army",
+    title:"The PLA Has Not Fought a War Since 1979",
+    nick:"The untested army — countable hardware, unobservable skill. The box may be opaque even to its own commanders.",
+    stamps:[{t:"Last War: 1979",k:""},{t:"Skill: Unobservable",k:"ash"},{t:"Confidence: Low",k:"low"}],
+    gauge:{readout:"WILL & SKILL UNOBSERVABLE · LAST DATA POINT 1979 · DOES IT MATTER? — NO CONSENSUS", dir:"COMPLACENCY"},
+    left:[
+      "The PLA is now the world's largest military by personnel and the largest navy by hull count, fielding fifth-generation J-20 fighters, hypersonic missiles, and three aircraft carriers (Liaoning, Shandong, and Fujian — commissioned November 2025). From the order of battle, the trajectory looks unambiguous: a near-peer that has closed the hardware gap with the United States and is openly preparing — on Xi's orders — to be “able to fight and win” (能打仗、打胜仗, néng dǎzhàng, dǎ shèngzhàng).",
+      "The arsenal is photographed, counted, and parsed in every annual China Military Power Report. The inventory is the easy part — and it is countable, observable, and well-sourced."
+    ],
+    right:[
+      "We can count the hardware. We cannot observe the skill. The PLA has not fought a real war since the brief, bungled 1979 border war with Vietnam — over four decades and counting — so combat competence, command-under-fire, and joint-operations proficiency are genuinely untested and largely unobservable from the outside.",
+      "The PLA worries about this too, in its own words: the “peace disease” (和平病, hépíng bìng). And here is the deeper opacity: even Beijing may not know what it has. Its own commanders may be a black box to themselves until the first shot is fired. Whether the experience gap even matters is itself contested — Timothy Heath (RAND, 2018) argued it “might not matter very much,” and noted there is no consensus, within Chinese military circles or among foreign analysts. The honest hedge: the leap from “untested” to “low confidence in capability” is a contested analytic judgment about observability — not a prediction that the PLA would fight poorly."
+    ],
+    headline:"The PLA has not fought a war since the <b>1979</b> Sino-Vietnamese conflict — over four decades of no combat experience (Timothy R. Heath, RAND, originally <i>Foreign Policy</i>, 27 Nov 2018; John S. Van Oudenaren, Jamestown China Brief, 25 Feb 2022). Hardware is countable; will and skill are not.",
+    quote:{t:"There is no consensus — either within Chinese military circles or among foreign analysts — on how much it matters.", note:"Timothy Heath, RAND, 2018 — redacted; the bar will not lift", cite:"These are PLA self-criticism slogans surfaced in PLA Daily — propaganda/political-work artifacts signaling leadership anxiety, not leaked candor or an external measure of capability."},
+    contrast:"The self-diagnosis is brutal — and it is the PLA, not an outside hawk, sounding the alarm. The 2015 “Five Incapables” warns that “some” officers cannot judge situations, understand higher intentions, make operational decisions, deploy forces, or handle the unexpected; the “Two Inabilities” doubt whether cadres can command modern war at all. Dennis Blasko (<i>War on the Rocks</i>, 18 Feb 2019) found a cluster of these self-criticism slogans — three terms, not two — appeared roughly <b>565 times</b> in the PLA Daily from 2012 to mid-2018. <b>The army flags its own untested-ness more loudly than any outside analyst — and we still cannot score it from outside the box.</b>",
+    sources:[
+      {s:"RAND",t:"China's Military Has No Combat Experience: Does It Matter? (Heath, orig. Foreign Policy)",y:"2018",u:"https://www.rand.org/pubs/commentary/2018/11/chinas-military-has-no-combat-experience-does-it-matter.html",claim:"The PLA last fought a major conflict in 1979 against Vietnam; the author argues the inexperience 'might not matter very much' and notes there is no consensus on the question."},
+      {s:"WotR",t:"The Chinese Military Speaks to Itself, Revealing Doubts (Dennis J. Blasko)",y:"2019",u:"https://warontherocks.com/2019/02/the-chinese-military-speaks-to-itself-revealing-doubts/",claim:"The 'Five Incapables' (2015) and 'Two Inabilities'; a cluster of THREE self-criticism slogans appeared roughly 565 times in the PLA Daily from 2012 to mid-2018."},
+      {s:"Jstn",t:"Military Operations Other Than War: Antidote to the PLA's ‘Peace Disease’? (Van Oudenaren)",y:"2022",u:"https://jamestown.org/military-operations-other-than-war-antidote-to-the-plas-peace-disease/",claim:"The PLA 'has not engaged in major combat operations in over four decades since the 1979 war with Vietnam'; a 16 July 2019 PLA Daily editorial describes the 'peace disease'; Xi's goal is a 'military that can fight and win wars.'"}
+    ],
+  },
+  /* ---------- META EXHIBIT ---------- */
+  {
+    id:"whiff-index", rn:"0", tab:"The Whiff Index",
+    title:"The Whiff Index",
+    nick:"Exhibit Zero: the instrument that only measures us.",
+    stamps:[{t:"Reads: The Observer",k:""},{t:"Not: Beijing",k:"ash"},{t:"Confidence: Low",k:"low"}],
+    gauge:{readout:"THE INSTRUMENT DOES NOT MEASURE BEIJING · IT MEASURES THE OBSERVER", dir:"BOTH"},
+    left:[
+      "That this building is a record of China. Read the labels — collapse forecasts with dates, a Sputnik moment, six hundred warheads, a foreign minister who vanished, water in the missiles, an army that cannot fight. It scans as a dossier ABOUT Beijing.",
+      "The confident reading is that with enough collection and enough rigor, the box yields. Pick a direction — threat or hollow shell — and a credentialed China hand will defend it from a panel, with a date attached."
+    ],
+    right:[
+      "This is not a record of China. It is a record of US. Every exhibit pairs a confident Western claim with the error bar underneath it, and the errors run in OPPOSITE directions — Gordon Chang's collapse that never came (twice on Foreign Policy's worst-predictions list) sits beside a PLA Navy nobody had to infer and analysts lowballed for years.",
+      "The same field that panicked over one unconfirmed glide vehicle under-counted the largest navy on earth by hull count. The pendulum swings from PANIC to COMPLACENCY and calls the arc “assessment.” The Whiff Index does not measure Beijing. It measures the observer."
+    ],
+    headline:"Gordon Chang made Foreign Policy's “10 Worst Predictions” list <b>TWICE</b> for the same collapse forecast — while, in the same era, the US under-counted a PLA Navy it could photograph (DoD 2020: ~350 PLAN battle-force hulls vs. ~293 USN). <b>Confident wrongness, both directions, same field.</b>",
+    quote:{t:"The Whiff Index does not measure Beijing. It measures the observer.", note:"The finding of this wing — redacted; the bar will not lift", cite:"The honest reading is not that collapse-callers are uniquely foolish, or threat-inflators uniquely alarmist. It is that overconfidence is the house style in BOTH registers."},
+    contrast:"The honest reading is not that collapse-callers are uniquely foolish, or threat-inflators uniquely alarmist. It is that overconfidence is the house style in BOTH registers — and the one instrument in this museum that actually works, the <b>ANALYST-CONFIDENCE gauge</b>, is stuck on LOW for a reason.",
+    sources:[
+      {s:"FP",t:"The Coming Collapse of China: 2012 Edition (Foreign Policy)",y:"2011",u:"https://foreignpolicy.com/2011/12/29/the-coming-collapse-of-china-2012-edition/",claim:"Chang's collapse forecast made FP's '10 Worst Predictions' list twice — the inflation-direction whiff."},
+      {s:"Naval",t:"DoD 2021 CMPR: PLAN is the Largest Navy in the World (Naval News)",y:"2021",u:"https://www.navalnews.com/naval-news/2021/11/us-dods-2021-china-military-power-report-plan-is-the-largest-navy-in-the-world/",claim:"DoD 2020 CMPR: PLAN ~350 battle-force hulls vs. ~293 USN — a countable fleet the field under-counted, the complacency-direction whiff."}
+    ],
+  },
+];
+
+/* ---------- render ---------- */
+function paras(arr,leadFirst){
+  return arr.map((p,i)=>{
+    const lead = (leadFirst && i===0) ? `<span class="lead">${leadFirst}</span>` : "";
+    return `<p>${lead}${p}</p>`;
+  }).join("");
+}
+
+function exhibitHTML(e,idx){
+  const stamps = e.stamps.map(s=>`<span class="stamp ${s.k}">${s.t}</span>`).join("");
+  const left  = paras(e.left,"What we claim to know");
+  const right = paras(e.right,"What we actually know");
+  const sources = e.sources.map(s=>`<div class="srcrow"><span class="src">${s.s}</span><span><a href="${s.u}" target="_blank" rel="noopener">${s.t}</a> <span class="yr">· ${s.y}</span><span class="claim">${s.claim}</span></span></div>`).join("");
+  const errbar = e.errbar ? `<div class="errbar"><span class="lbl">${e.errbar.label}</span>${e.errbar.body}</div>` : "";
+  const quote = e.quote ? `<div class="quote"><span class="rdnote">${e.quote.note}</span>“<span class="redact" title="${e.quote.t.replace(/"/g,'&quot;')}" aria-label="Redacted: ${e.quote.t.replace(/"/g,'&quot;')}">${e.quote.t}</span>”<cite>${e.quote.cite}</cite></div>` : "";
+  return `
+  <section class="sect exh" id="${e.id}" data-idx="${idx}"
+      data-readout="${e.gauge.readout.replace(/"/g,'&quot;')}" data-dir="${e.gauge.dir}">
+    <div class="wrap">
+      <div class="exh-head">
+        <span class="exh-no">EXHIBIT ${e.rn}</span>
+        <h2>${e.title}</h2>
+        <div class="stamps">${stamps}</div>
+      </div>
+      <p class="nick">${e.nick}</p>
+      <div class="diptych">
+        <div class="col l"><div class="col-h">What We Claim to Know</div>${left}</div>
+        <div class="col r"><div class="col-h">What We Actually Know</div>${right}</div>
+      </div>
+      <div class="headline"><span class="hl-tag">The figure on the wall</span>${e.headline}</div>
+      ${errbar}
+      ${quote}
+      <div class="contrast"><div class="ct-h">The inverse error</div><p>${e.contrast}</p></div>
+      <details class="sources"><summary>Sources — verify it yourself; the box still won't open</summary><div class="srclist">${sources}</div></details>
+      <div class="doc-ctrl"><span>ACC. 2026-BLK-000 · EXHIBIT ${e.rn}</span><span>${e.title.toUpperCase()} · CONFIDENCE: LOW</span></div>
+    </div>
+  </section>`;
+}
+
+document.getElementById("exhibits").innerHTML = EXHIBITS.map(exhibitHTML).join("");
+
+/* tabs */
+document.getElementById("tabsIn").innerHTML =
+  `<a class="tab" href="#top"><span class="rn">§</span>Cover</a>` +
+  EXHIBITS.map(e=>`<a class="tab" href="#${e.id}" data-tab="${e.id}"><span class="rn">${e.rn}</span>${e.tab}</a>`).join("");
+
+/* ---------- confidence gauge + scrollspy ---------- */
+/* The gauge never moves off LOW. It always shows the same fill (~17%) in
+   steel-blue. Only the per-exhibit readout and the INFLATION/COMPLACENCY
+   tag change. That is the joke: more evidence, same confidence. */
+const fill = document.getElementById("meterFill");
+const read = document.getElementById("meterRead");
+const dir  = document.getElementById("meterDir");
+const tag  = document.getElementById("meterTag");
+const tabs = [...document.querySelectorAll(".tab")];
+
+const LOW_WIDTH = 17;   // pinned: confidence never climbs out of the LOW band
+
+function setGauge(readout,dirTag){
+  fill.style.width = LOW_WIDTH + "%";     // never moves
+  read.textContent = "CONFIDENCE: LOW";   // persistent
+  dir.innerHTML = "ERR: <b>" + dirTag + "</b>";
+  tag.innerHTML = "<b>ANALYST CONFIDENCE</b> · " + readout;
+}
+function resetGauge(){
+  fill.style.width = LOW_WIDTH + "%";     // still pinned, even at rest
+  read.textContent = "CONFIDENCE: LOW";
+  dir.innerHTML = "ERR: <b>—</b>";
+  tag.innerHTML = "<b>ANALYST CONFIDENCE</b> · GAUGE READS — AWAITING FIRST EXHIBIT";
+}
+resetGauge();
+
+const exhibitSections=[...document.querySelectorAll(".exh")];
+const io=new IntersectionObserver(()=>{
+  // pick the exhibit nearest the upper-middle of the viewport
+  let best=null,bestDist=1e9;
+  exhibitSections.forEach(sec=>{
+    const r=sec.getBoundingClientRect();
+    const anchor=window.innerHeight*0.42;
+    if(r.top<window.innerHeight && r.bottom>0){
+      const d=Math.abs(r.top - anchor);
+      if(d<bestDist){bestDist=d;best=sec;}
+    }
+  });
+  if(best){
+    setGauge(best.dataset.readout,best.dataset.dir);
+    const id=best.id;
+    tabs.forEach(t=>t.classList.toggle("on",t.dataset.tab===id));
+  }else if(window.scrollY < window.innerHeight*0.6){
+    resetGauge(); tabs.forEach(t=>t.classList.remove("on"));
+  }
+},{threshold:[0,.15,.3,.6],rootMargin:"-30% 0px -40% 0px"});
+exhibitSections.forEach(s=>io.observe(s));
+window.addEventListener("scroll",()=>{ if(window.scrollY<window.innerHeight*0.6){resetGauge();tabs.forEach(t=>t.classList.remove("on"));} },{passive:true});
+
+/* ---------- opaque redaction: the bar never opens ---------- */
+/* On click/tap/keyboard, the bar does NOT lift to reveal the text. It STAMPS
+   "WE DO NOT KNOW · CONFIDENCE: LOW". The underlying text lives only in the
+   title/aria-label for screen readers — it is never shown visually. */
+function stampRedact(r){ r.classList.add("stamped"); }
+document.addEventListener("click",ev=>{
+  const r=ev.target.closest(".redact");
+  if(r){ stampRedact(r); }
+});
+document.querySelectorAll(".redact").forEach(r=>{
+  r.tabIndex=0; r.setAttribute("role","button");
+  r.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();stampRedact(r);} });
+  r.addEventListener("focus",()=>stampRedact(r));
+});
+</script>
+</body>
+</html>
